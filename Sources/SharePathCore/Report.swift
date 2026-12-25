@@ -23,7 +23,7 @@ public struct Share: Encodable, Sendable {
 
 // This is the entire export schema. It contains no local paths, command output or free-form error text.
 public struct Report: Encodable, Sendable {
-    public static let version = "0.1.0"
+    public static let version = "0.1.1"
     public let version = Report.version
     public let shares: [Share]
     public let sessions: [[Channel]]

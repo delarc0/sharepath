@@ -10,9 +10,41 @@ struct SharePathMenu: App {
         MenuBarExtra("SharePath", systemImage: model.report?.needsAttention == true
                      ? "externaldrive.badge.exclamationmark" : "externaldrive.connected.to.line.below") {
             Panel(model: model)
-                .onAppear { model.check() }
         }
         .menuBarExtraStyle(.window)
+    }
+}
+
+// MenuBarExtra keeps its SwiftUI view alive between clicks. Watch the actual panel
+// so every presentation samples again and local paths stay private on the next open.
+private struct PanelVisibility: NSViewRepresentable {
+    let changed: (Bool) -> Void
+
+    func makeNSView(context: Context) -> Observer { Observer() }
+    func updateNSView(_ view: Observer, context: Context) { view.changed = changed }
+
+    final class Observer: NSView {
+        var changed: ((Bool) -> Void)?
+        private var visible = false
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            let center = NotificationCenter.default
+            center.removeObserver(self, name: NSWindow.didChangeOcclusionStateNotification, object: nil)
+            if let window {
+                center.addObserver(self, selector: #selector(visibilityChanged(_:)),
+                                   name: NSWindow.didChangeOcclusionStateNotification, object: window)
+            }
+            visibilityChanged()
+        }
+
+        @objc private func visibilityChanged(_ notification: Notification? = nil) {
+            let next = window?.occlusionState.contains(.visible) == true
+            guard next != visible else { return }
+            visible = next
+            // Let AppKit finish laying out the window before changing SwiftUI state.
+            DispatchQueue.main.async { [weak self] in self?.changed?(next) }
+        }
     }
 }
 
@@ -126,7 +158,18 @@ struct Panel: View {
             }
         }
         .frame(width: 336).padding(16)
-        .onDisappear { showPaths = false; showingReport = false }
+        .background {
+            PanelVisibility { visible in
+                if visible {
+                    model.check()
+                } else {
+                    showPaths = false
+                    showingReport = false
+                    copied = false
+                }
+            }
+            .allowsHitTesting(false)
+        }
         .confirmationDialog("Remember these paths?", isPresented: $confirming) {
             Button("Remember") { model.remember() }
         } message: {
