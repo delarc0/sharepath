@@ -9,8 +9,8 @@
 </p>
 
 <p align="center">
-  <a href="#get-started">Get started</a> ·
-  <a href="#check-a-project">Check a project</a> ·
+  <strong><a href="https://github.com/delarc0/sharepath/releases/download/v0.1.1/SharePath-0.1.1-macos.dmg">Download for macOS</a></strong> ·
+  <a href="#check-a-project">Paths</a> ·
   <a href="#use-the-cli">CLI</a> ·
   <a href="#privacy">Privacy</a>
 </p>
@@ -30,9 +30,18 @@ SharePath checks network shares from the **macOS menu bar or Terminal**. It work
 
 ## Get started
 
-Build from source on **macOS 14 or later** with Xcode and Swift 6. The app and CLI support Apple silicon and Intel, with no external Swift packages.
+**macOS 14 or later · Apple silicon and Intel**
 
-Download the source with **Code → Download ZIP** or clone the repository. Open Terminal in the source folder and try the demo without a NAS.
+1. [Download SharePath 0.1.1 for macOS](https://github.com/delarc0/sharepath/releases/download/v0.1.1/SharePath-0.1.1-macos.dmg) and open the disk image.
+2. Drag `SharePath.app` to Applications and open it.
+3. Click the **drive icon** in the menu bar. Use **Check again** during a normal file copy to see which connection carried traffic.
+
+The [release](https://github.com/delarc0/sharepath/releases/latest) includes the signed, Apple-notarized app and CLI. SharePath takes a fresh reading each time you open the menu.
+
+<details>
+<summary>Build from source with Xcode and Swift 6</summary>
+
+Clone the repository or choose **Code → Download ZIP**. There are no external Swift packages. Open Terminal in the source folder to try the demo without a NAS.
 
 ```sh
 swift run sharepath --demo
@@ -45,9 +54,7 @@ Build both tools and open the menu bar app.
 open dist/SharePath.app
 ```
 
-Click the **drive icon** in the menu bar. SharePath takes a fresh reading each time you open it. Use **Check again** during a normal file copy to see which connection carried traffic. You can move `SharePath.app` to Applications to keep it.
-
-Already have the built ZIP? Open `SharePath.app` from the extracted folder and use `./sharepath` there for the CLI.
+</details>
 
 ## Check a project
 
@@ -59,17 +66,17 @@ A numbered name alone is fine. SharePath flags a numbered copy only when the ori
 
 ## Use the CLI
 
-Run `swift run sharepath` to check every mounted SMB share. To require specific mount points before starting a job, use the CLI built above and substitute your own paths.
+Open Terminal in the disk image’s `CLI` folder, or in `dist` if you built from source. Copy `sharepath` to a directory on your `PATH` to keep using it after ejecting the disk image. Run `./sharepath` to check every mounted SMB share. To require specific mount points before starting a job, substitute your own paths below.
 
 ```sh
-./dist/sharepath \
+./sharepath \
   --expect /Volumes/Media \
   --expect "/Volumes/Project Files"
 ```
 
 - `--expect PATH` checks for an SMB mount at that exact path. Repeat as needed.
 - `--remember` saves the current healthy mounts for both tools. `--forget` clears the saved comparison.
-- `--json` prints a redacted report for scripts. Try `./dist/sharepath --demo --json` first.
+- `--json` prints a redacted report for scripts. Try `./sharepath --demo --json` first.
 - `--paths` adds local paths to the text report. Keep this output private.
 
 **Exit codes** are `0` for a clean check, `1` for a mount or path issue and `2` for invalid input or a failed inspection. An empty mount table passes unless you expected or remembered a share. Unknown traffic alone never fails a check.

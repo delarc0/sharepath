@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 repo="${1:-}"
 [[ "$repo" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]] || { echo "Expected owner/repository" >&2; exit 2; }
 version="$(dist/sharepath --version)"
-archive="SharePath-$version-macos.zip"
+archive="SharePath-$version-macos.dmg"
 digest="$(shasum -a 256 "dist/$archive" | cut -d' ' -f1)"
 cat <<RUBY
 class Sharepath < Formula
@@ -18,7 +18,7 @@ class Sharepath < Formula
   depends_on macos: :sonoma
 
   def install
-    bin.install "sharepath"
+    bin.install "CLI/sharepath"
   end
 
   test do
