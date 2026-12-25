@@ -46,10 +46,12 @@ for name in SharePath.app sharepath; do
   rm -rf "dist/$name"
   mv "$work/$name" dist/
 done
-cp LICENSE dist/
-cp README.md dist/
-mkdir -p dist/Docs
-cp Docs/{SharePath.png,Release.md} dist/Docs/
+# Bundle the README and its local links. Keep other working files out of the ZIP.
+docs=(LICENSE README.md CONTRIBUTING.md Docs/Release.md Docs/Images/{icon,traffic,moved,preview}.png)
+mkdir -p dist/Docs/Images
+for file in "${docs[@]}"; do
+  cp "$file" "dist/$file"
+done
 archive="SharePath-$version-macos.zip"
-(cd dist && rm -f "$archive" && /usr/bin/zip -qr "$archive" SharePath.app sharepath LICENSE README.md Docs/SharePath.png Docs/Release.md && shasum -a 256 "$archive")
+(cd dist && rm -f "$archive" && /usr/bin/zip -qr "$archive" SharePath.app sharepath "${docs[@]}" && shasum -a 256 "$archive")
 echo "Local candidate only. Not notarized or published."

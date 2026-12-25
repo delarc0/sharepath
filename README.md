@@ -1,63 +1,117 @@
-# SharePath
+<h1 align="center">
+  <img src="Docs/Images/icon.png" width="92" height="92" alt=""><br>
+  SharePath
+</h1>
 
-**Is your Mac using Ethernet or Wi-Fi for the NAS? Can your editor still find its media?**
+<p align="center">
+  <strong>Is your Mac using Ethernet or Wi-Fi?</strong><br>
+  Check SMB traffic to your NAS and catch moved shares before you open a project.
+</p>
 
-SharePath is a small Mac menu-bar app and command-line tool. It checks mounted SMB shares, compares them with paths you remember, and shows where macOS observed traffic. It works alongside Finder and existing mount managers. No passwords, admin rights, analytics or background repair.
+<p align="center">
+  <a href="#get-started">Get started</a> ·
+  <a href="#check-a-project">Check a project</a> ·
+  <a href="#use-the-cli">CLI</a> ·
+  <a href="#privacy">Privacy</a>
+</p>
 
-![SharePath in light and dark mode with sample data](Docs/SharePath.png)
+<p align="center">
+  <img src="Docs/Images/traffic.png" width="360" alt="SharePath in light mode. Four Ethernet channels are active. Ethernet carried at least 1 MiB while the main Wi-Fi channel was inactive.">
+  &nbsp;
+  <img src="Docs/Images/moved.png" width="360" alt="SharePath in dark mode. Both shares respond, but the remembered Media share is now mounted at /Volumes/Media-1.">
+</p>
 
-## Try it
+SharePath checks network shares from the **macOS menu bar or Terminal**. It works alongside Finder and your mount manager. Checks are read-only and run on demand, without admin access or passwords.
 
-macOS 14 or newer and Swift 6 are required to build. From a checkout, run the demo without touching a NAS.
+### Reading the two sample screenshots
+
+- **An idle main channel.** macOS marks Wi-Fi as Main. The one-second sample shows Ethernet carrying at least 1 MiB of traffic.
+- **A moved share.** Both shares respond. SharePath warns that the share your project expects at `/Volumes/Media` is now at `/Volumes/Media-1`.
+
+## Get started
+
+Build from source on **macOS 14 or later** with Xcode and Swift 6. The app and CLI support Apple silicon and Intel, with no external Swift packages.
+
+Download the source with **Code → Download ZIP** or clone the repository. Open Terminal in the source folder and try the demo without a NAS.
 
 ```sh
 swift run sharepath --demo
 ```
 
-Check this Mac or build the menu-bar app.
+Build both tools and open the menu bar app.
 
 ```sh
-swift run sharepath
 ./scripts/package.sh
 open dist/SharePath.app
 ```
 
-The app lives in the menu bar. Click the drive icon for a check. Choose **Preview** to inspect the exact text that **Copy redacted report** will put on your clipboard. **Paths** can show the local names on screen or remember the current mounts for later comparison. The app checks when opened or refreshed, with no scheduled scans.
+Click the **drive icon** in the menu bar. SharePath takes a fresh reading each time you open it. Use **Check again** during a normal file copy to see which connection carried traffic. You can move `SharePath.app` to Applications to keep it.
 
-## Why the main connection can be misleading
+Already have the built ZIP? Open `SharePath.app` from the extracted folder and use `./sharepath` there for the CLI.
 
-macOS can maintain several SMB channels for one server. In the example above, Wi-Fi is marked main but inactive. Four active channels share one 10 Gb/s Ethernet link. A second reading shows where socket counters actually changed. A 10 Gb/s link rating says nothing about your disk speed.
+## Check a project
 
-Run a check while you copy a large file normally. SharePath does not create a test file or start a transfer. Small counter changes can be background traffic. The sample covers all matching connections to the server, so it cannot identify the app, file or share responsible for a transfer.
+1. Mount the shares you need in Finder. Choose **Paths → Show local paths** to check their names.
+2. Once everything is in place, choose **Paths → Remember current paths…** and confirm.
+3. After waking your Mac or switching docks, open SharePath before opening the project. It checks each saved path, server, account and share.
 
-## Catch broken paths before opening a project
+A numbered name alone is fine. SharePath flags a numbered copy only when the original is also mounted and the server, account and share match. Extra shares are allowed. If you change your setup on purpose, remember the new layout to replace the old one.
 
-Finder may show a volume named Media while your project still points at `/Volumes/Media`. A volume mounted at `/Volumes/Media-1` may be a second copy, a different server or simply a share named Media-1. SharePath compares the SMB server, account and share before calling it a numbered copy.
+## Use the CLI
+
+Run `swift run sharepath` to check every mounted SMB share. To require specific mount points before starting a job, use the CLI built above and substitute your own paths.
 
 ```sh
-sharepath --expect /Volumes/Media        # Check one exact mount point
-sharepath --remember                     # Save today's healthy layout on this Mac
-sharepath                                # Check it again after docking or waking up
-sharepath --paths                        # Include private paths locally
-sharepath --json                         # Export only the redacted fields
-sharepath --forget                       # Clear the local comparison
+./dist/sharepath \
+  --expect /Volumes/Media \
+  --expect "/Volumes/Project Files"
 ```
 
-Repeat `--expect` for several paths. It checks for an SMB mount at each path. The optional baseline also flags changed servers, accounts or share names, missing mounts and matching shares found at a different path. Run `--remember` again to replace that baseline. Added shares are allowed. The baseline uses salted digests of the local identifiers in your Mac preferences. Those comparisons are private to the Mac and absent from exported reports.
+- `--expect PATH` checks for an SMB mount at that exact path. Repeat as needed.
+- `--remember` saves the current healthy mounts for both tools. `--forget` clears the saved comparison.
+- `--json` prints a redacted report for scripts. Try `./dist/sharepath --demo --json` first.
+- `--paths` adds local paths to the text report. Keep this output private.
 
-The command exits with **0** when no path or responsiveness problem was detected, **1** for an affected share or expectation, and **2** for invalid input or an unsuccessful inspection. An empty table is fine unless you expected a mount. An unknown network route alone never fails the check.
+**Exit codes** are `0` for a clean check, `1` for a mount or path issue and `2` for invalid input or a failed inspection. An empty mount table passes unless you expected or remembered a share. Unknown traffic alone never fails a check.
 
-## What it reads
+## Read the results
 
-- The macOS mount table and one filesystem status call per SMB mount. A response means macOS answered for that mount. It does not prove a specific file can be read.
-- The system SMB channel report when available. Matching session records are grouped across shares. Some app launches cannot read this report before the deadline. The panel then says channel details are unavailable. Try the CLI for more detail.
-- Two local `nettop` samples, taken about a second apart after the share checks. Current matching covers numeric IPv4 servers on TCP port 445. Hostname-only mounts, IPv6, tunnels, changed connections and inaccessible counters may report unknown. No traffic observed means the counters were unchanged during that interval.
-- The default text, JSON and clipboard output exclude server addresses, accounts, paths, interface names, exact counters and raw error messages. Review reports before posting. The optional `--paths` output and screenshots with local paths visible are private.
+| Reading | What it means |
+| --- | --- |
+| Responding | macOS answered a filesystem status check for the same mount. Individual files could still be inaccessible. |
+| Active channel | macOS reports an active SMB connection. Several channels can share one physical link. |
+| 10 Gb/s link | The Ethernet link rating. Actual transfer speed depends on the rest of the system. |
+| No traffic observed | Matching socket counters stayed flat during the sample. Try again during a copy. |
+| Traffic unknown | SharePath couldn't match a stable set of connections across both samples. |
 
-SharePath never walks directories, reads your Keychain, mounts or ejects disks, changes network settings or sends reports. System status calls can cause normal SMB metadata traffic. Check deadlines release the caller even when the kernel is still waiting.
+<details>
+<summary>How the traffic sample works</summary>
+
+SharePath reads the local mount table, checks each SMB filesystem and asks `smbutil` for channel details. If the channel report is unavailable or takes too long, the mount checks still work. Try the CLI if the menu shows missing channel details.
+
+After the mount checks, SharePath takes two `nettop` readings about a second apart. It compares counters for matching TCP connections to numeric IPv4 servers on port 445. Hostname-only mounts, IPv6, tunnels and connections that change mid-sample can give an unknown result.
+
+The sample includes background traffic to the same server. It cannot attribute bytes to a particular app, file or share. SharePath starts no test transfer. A filesystem status check can cause normal SMB metadata traffic.
+
+</details>
+
+## Privacy
+
+**Preview** shows the text that **Copy redacted report** puts on the clipboard. The default text and JSON reports use numbered shares and servers. They omit paths, accounts, addresses, interface names and exact byte counters. Review the report before posting it.
+
+<details>
+<summary>See a redacted report in the app</summary>
+
+<p align="center">
+  <img src="Docs/Images/preview.png" width="428" alt="The report preview lists three numbered shares on server 1, Ethernet and Wi-Fi channel counts, and a coarse traffic estimate.">
+</p>
+
+</details>
+
+Local paths hide again when the menu closes. Remembered paths and identities are stored as salted hashes in local preferences. Reports include comparison results without the saved hashes. SharePath never reads your Keychain, browses folders, mounts or ejects disks, changes network settings or uploads reports.
 
 ## Contributing
 
-Run `swift test` and `./scripts/smoke.sh`. Reports from different NAS models and macOS versions are especially useful. Include the redacted report, macOS version, NAS family and expected result. Use invented names and documentation IP ranges for parser tests. Keep raw command output and local paths out of issues.
+Have a NAS or a dock that behaves differently? A short report with your macOS version, NAS family and what you expected helps us reproduce it. See [contributing](CONTRIBUTING.md) for safe examples and local checks.
 
-The first version is a local release candidate. See [packaging notes](Docs/Release.md) for signing and distribution. [MIT license](LICENSE).
+[Build and release notes](Docs/Release.md) · [MIT license](LICENSE)
