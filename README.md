@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/delarc0/sharepath/releases/download/v0.1.1/SharePath-0.1.1-macos.dmg">Download for macOS</a></strong> ·
+  <strong><a href="https://github.com/delarc0/sharepath/releases/download/v0.1.2/SharePath-0.1.2-macos.dmg">Download for macOS</a></strong> ·
   <a href="https://delarc0.github.io/sharepath/">Demo</a> ·
   <a href="#use-the-cli">CLI</a> ·
   <a href="#privacy">Privacy</a>
@@ -32,7 +32,7 @@ SharePath checks network shares from the **macOS menu bar or Terminal**. It work
 
 **macOS 14 or later · Apple silicon and Intel**
 
-1. [Download SharePath 0.1.1 for macOS](https://github.com/delarc0/sharepath/releases/download/v0.1.1/SharePath-0.1.1-macos.dmg) and open the disk image.
+1. [Download SharePath 0.1.2 for macOS](https://github.com/delarc0/sharepath/releases/download/v0.1.2/SharePath-0.1.2-macos.dmg) and open the disk image.
 2. Drag `SharePath.app` to Applications and open it.
 3. Click the **drive icon** in the menu bar. Use **Check again** during a normal file copy to see which connection carried traffic.
 

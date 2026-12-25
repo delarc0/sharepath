@@ -121,6 +121,7 @@ struct Panel: View {
                     ScrollView { readings(report) }
                 }
                 .frame(maxHeight: 306)
+                .fixedSize(horizontal: false, vertical: true)
                 HStack {
                     Button {
                         NSPasteboard.general.clearContents()
