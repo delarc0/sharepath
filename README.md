@@ -10,7 +10,7 @@
 
 <p align="center">
   <strong><a href="https://github.com/delarc0/sharepath/releases/download/v0.1.1/SharePath-0.1.1-macos.dmg">Download for macOS</a></strong> ·
-  <a href="#check-a-project">Paths</a> ·
+  <a href="https://delarc0.github.io/sharepath/">Demo</a> ·
   <a href="#use-the-cli">CLI</a> ·
   <a href="#privacy">Privacy</a>
 </p>
@@ -26,7 +26,7 @@ SharePath checks network shares from the **macOS menu bar or Terminal**. It work
 ### Reading the two sample screenshots
 
 - **An idle main channel.** macOS marks Wi-Fi as Main. The one-second sample shows Ethernet carrying at least 1 MiB of traffic.
-- **A moved share.** Both shares respond. SharePath warns that the share your project expects at `/Volumes/Media` is now at `/Volumes/Media-1`.
+- **[A moved share](#check-a-project).** Both shares respond. SharePath warns that the share your project expects at `/Volumes/Media` is now at `/Volumes/Media-1`.
 
 ## Get started
 
