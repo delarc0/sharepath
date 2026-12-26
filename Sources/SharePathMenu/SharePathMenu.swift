@@ -206,7 +206,13 @@ struct Panel: View {
                             Text(item.amount.rawValue).font(.callout)
                         }
                     }
-                } else { Text("Traffic unknown") }
+                } else {
+                    Text("Traffic unknown")
+                    if let hint = traffic.hint {
+                        Text(hint).font(.callout).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
             }
             .padding(10).background(.quaternary.opacity(0.35), in: RoundedRectangle(cornerRadius: 9))
         }

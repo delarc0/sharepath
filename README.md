@@ -89,7 +89,9 @@ Open Terminal in the disk image’s `CLI` folder, or in `dist` if you built from
 | Active channel | macOS reports an active SMB connection. Several channels can share one physical link. |
 | 10 Gb/s link | The Ethernet link rating. Actual transfer speed depends on the rest of the system. |
 | No traffic observed | Matching socket counters stayed flat during the sample. Try again during a copy. |
-| Traffic unknown | SharePath couldn't match a stable set of connections across both samples. |
+| Traffic unknown | SharePath couldn't match the mount to a stable IPv4 connection. Mount and path checks still work. |
+
+If Finder mounted the share by name, SharePath can't match that name to the numeric addresses in the traffic sample. For traffic readings, use **Finder → Go → Connect to Server** (⌘K) the next time you connect. Enter the server's IPv4 address, for example `smb://192.0.2.8/Media`. Leave active transfers alone. If you remembered this share by name, the new address will count as a different server.
 
 <details>
 <summary>How the traffic sample works</summary>

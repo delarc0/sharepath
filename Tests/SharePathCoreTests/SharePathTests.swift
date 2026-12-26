@@ -120,6 +120,39 @@ final class SharePathTests: XCTestCase {
         XCTAssertEqual(sample(11, 989899).traffic(since: old, server: "192.0.2.8", interfaces: labels)?.count, 2)
     }
 
+    func testNamedMountExplainsUnknownTrafficWithoutExportingTheName() throws {
+        let report = Inspection(mounts: [mount], responding: [mount.path]).report
+        let hint = try XCTUnwrap(report.traffic.first?.hint)
+        XCTAssertTrue(hint.contains("Mounted by name"))
+        XCTAssertTrue(hint.contains("IPv4"))
+        XCTAssertTrue(hint.contains("Finder"))
+        XCTAssertTrue(report.text.contains(hint))
+        XCTAssertFalse(report.text.contains(mount.server))
+        XCTAssertFalse(report.needsAttention)
+        let json = try JSONSerialization.jsonObject(with: report.json()) as? [String: Any]
+        XCTAssertEqual(json?["traffic"] as? [[String: Int]], [["server": 1]])
+    }
+
+    func testTrafficHintsFollowEachServerAndOnlyAppearForUnknownReadings() throws {
+        let hosts = ["studio.local", "[2001:db8::1]", "192.0.2.8", "192.0.2.9", "192.0.2.10"]
+        let mounts = hosts.map { Mount(path: "/Volumes/\($0)", source: "//me@\($0)/Media") }
+        let report = Inspection(mounts: mounts, responding: Set(mounts.map(\.path))) { host in
+            switch host {
+            case "192.0.2.9": []
+            case "192.0.2.10": [Activity(link: .ethernet, bytes: 42)]
+            default: nil
+            }
+        }.report
+        XCTAssertTrue(try XCTUnwrap(report.traffic[0].hint).contains("Mounted by name"))
+        XCTAssertTrue(try XCTUnwrap(report.traffic[1].hint).contains("IPv6"))
+        XCTAssertTrue(try XCTUnwrap(report.traffic[2].hint).contains("Check again"))
+        XCTAssertNil(report.traffic[3].hint)
+        XCTAssertNil(report.traffic[4].hint)
+        XCTAssertTrue(report.text.contains("no traffic observed"))
+        XCTAssertFalse(hosts.contains(where: report.text.contains))
+        XCTAssertNil(Inspection.demo.report.traffic.first?.hint)
+    }
+
     func testChildDeadlineAndFailure() {
         XCTAssertNil(LocalSystem.output("/bin/sleep", ["5"], timeout: 0.02))
         XCTAssertNil(LocalSystem.output("/nonexistent-command", [], timeout: 0.5))

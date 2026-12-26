@@ -1,4 +1,5 @@
 import Foundation
+import Network
 
 public enum InspectionError: Error, LocalizedError {
     case unavailable, incomplete, invalidBaseline
@@ -34,6 +35,30 @@ public struct Report: Encodable, Sendable {
     public struct Traffic: Encodable, Sendable {
         public let server: Int
         public let observed: [Activity]?
+        public let hint: String?
+
+        // Keep the CLI's JSON schema independent of the wording in the menu and text report.
+        private enum CodingKeys: CodingKey { case server, observed }
+
+        init(server: Int, host: String, observed: [Activity]?) {
+            self.server = server
+            self.observed = observed
+            guard observed == nil else {
+                hint = nil
+                return
+            }
+
+            // Classify the mount address locally. Resolving a name could select a different server.
+            let address = host.trimmingCharacters(in: CharacterSet(charactersIn: "[]"))
+            switch NWEndpoint.Host(address) {
+            case .name where !address.isEmpty && !address.contains(":"):
+                hint = "Mounted by name. For traffic readings, use the server’s IPv4 address next time you connect in Finder (⌘K)."
+            case .ipv6:
+                hint = "Mounted using IPv6. SharePath can only measure traffic for IPv4 mounts."
+            default:
+                hint = "SharePath couldn’t match two readings for this server. Check again during a file copy."
+            }
+        }
     }
 
     public var needsAttention: Bool {
@@ -82,6 +107,7 @@ public struct Report: Encodable, Sendable {
                 lines.append(prefix + (links.isEmpty ? "no traffic observed during sample" : "traffic observed on \(names)"))
             } else {
                 lines.append(prefix + "traffic unknown")
+                if let hint = item.hint { lines.append("  " + hint) }
             }
         }
         if !baseline.isEmpty {
@@ -169,7 +195,9 @@ public struct Inspection: Sendable {
             shares.append(Share(number: index + 1, server: server, responding: responding.contains(mount.path),
                                 duplicateOf: duplicate, identified: mount.identified, session: id))
         }
-        let readings = servers.enumerated().map { Report.Traffic(server: $0.offset + 1, observed: traffic($0.element)) }
+        let readings = servers.enumerated().map { index, host in
+            Report.Traffic(server: index + 1, host: host, observed: traffic(host))
+        }
         report = Report(shares: shares, sessions: sessions, traffic: readings,
                         baseline: baseline?.compare(to: mounts) ?? [],
                         requestedPathsPresent: expected.map { path in mounts.contains { $0.path == path } })
