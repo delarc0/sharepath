@@ -3,7 +3,9 @@ name: Bug report
 about: Report an unexpected reading or a problem using SharePath
 ---
 
-<!-- This issue is public. Omit real paths, names, addresses, raw command output and screenshots showing local paths. -->
+<!-- This issue is public. Report vulnerabilities and privacy leaks privately at
+https://github.com/delarc0/sharepath/security/advisories/new
+Omit real paths, names, addresses, raw command output and screenshots showing local paths. -->
 
 **What did you expect to see?**
 

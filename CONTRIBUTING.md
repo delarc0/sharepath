@@ -2,13 +2,14 @@
 
 ## Report a problem
 
+For suspected vulnerabilities or privacy leaks, use the private reporting channel in the [security policy](SECURITY.md).
+
 Tell us what happened just before the reading, such as waking the Mac, connecting a dock or opening a project. Include the SharePath version, macOS version, NAS family and the connection you expected to see. You can get the app version with `./dist/sharepath --version` after building.
 
 If a report helps, choose **Preview**, review the text and use **Copy redacted report**. Leave out anything you would prefer to keep private, including details about your network layout.
 
 - Keep raw `mount`, `nettop` and `smbutil` output, `--paths` output and screenshots of real local paths out of public issues.
 - Use invented examples like `/Volumes/Media`, `storage.example` and `192.0.2.8`.
-- If you suspect a privacy leak, keep the affected report private. Use GitHub's private vulnerability reporting option when available.
 
 ## Work on the code
 

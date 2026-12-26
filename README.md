@@ -117,6 +117,8 @@ The sample includes background traffic to the same server. It cannot attribute b
 
 Local paths hide again when the menu closes. Remembered paths and identities are stored as salted hashes in local preferences. Reports include comparison results without the saved hashes. SharePath never reads your Keychain, browses folders, mounts or ejects disks, changes network settings or uploads reports.
 
+If you spot a privacy leak or another security issue, [report it privately](SECURITY.md).
+
 ## Contributing
 
 Have a NAS or a dock that behaves differently? A short report with your macOS version, NAS family and what you expected helps us reproduce it. See [contributing](CONTRIBUTING.md) for safe examples and local checks.
