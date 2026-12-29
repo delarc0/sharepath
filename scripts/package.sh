@@ -47,7 +47,7 @@ for name in SharePath.app sharepath; do
   mv "$work/$name" dist/
 done
 # Bundle the README and its local links. Keep other working files out of the ZIP.
-docs=(LICENSE README.md CONTRIBUTING.md Docs/Release.md Docs/Images/{icon,traffic,moved,preview}.png)
+docs=(LICENSE README.md CONTRIBUTING.md SECURITY.md Docs/Release.md Docs/Images/{icon,traffic,moved,preview}.png)
 mkdir -p dist/Docs/Images
 for file in "${docs[@]}"; do
   cp "$file" "dist/$file"
